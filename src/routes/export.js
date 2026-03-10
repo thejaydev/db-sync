@@ -147,6 +147,13 @@ router.post('/', async (req, res) => {
     });
   } finally {
     if (client) await client.close();
+    if (exportDir) {
+      try {
+        await fs.remove(exportDir);
+      } catch (cleanupError) {
+        log.warn(`Failed to remove export directory: ${cleanupError.message}`);
+      }
+    }
   }
 });
 

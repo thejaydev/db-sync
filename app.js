@@ -12,9 +12,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Route handlers
+const authHandler = require('./src/routes/auth');
 const exportHandler = require('./src/routes/export');
 const importHandler = require('./src/routes/import');
 const syncHandler = require('./src/routes/sync');
+const { requireAuth } = require('./src/middleware/auth');
 
 // Middleware
 app.use(cors());
@@ -52,9 +54,10 @@ const upload = multer({
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Routes
-app.use('/api/export', exportHandler);
-app.use('/api/import', upload.single('backupFile'), importHandler);
-app.use('/api/sync', syncHandler);
+app.use('/api/auth', authHandler);
+app.use('/api/export', requireAuth, exportHandler);
+app.use('/api/import', requireAuth, upload.single('backupFile'), importHandler);
+app.use('/api/sync', requireAuth, syncHandler);
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
